@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimFX - Advanced 3D Effects Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn.category {
+            background: linear-gradient(45deg, #4834d4, #686de0);
+        }
+
+        .btn.reset {
+            background: linear-gradient(45deg, #30336b, #535c68);
+        }
+
+        .effects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .effect-item {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .effect-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .effect-item:hover::before {
+            opacity: 0.1;
+        }
+
+        .effect-item span {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin: 40px 0 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .console-log {
+            background: rgba(0,0,0,0.8);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .console-log h3 {
+            margin-bottom: 10px;
+            color: #4ecdc4;
+        }
+
+        .log-entry {
+            margin: 5px 0;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        /* Special styling for different effect categories */
+        .card-flip { background: linear-gradient(45deg, #ff6b6b, #ee5a24); }
+        .cube-rotation { background: linear-gradient(45deg, #4834d4, #686de0); }
+        .depth-layers { background: linear-gradient(45deg, #00d2d3, #54a0ff); }
+        .hover-lift { background: linear-gradient(45deg, #ff9ff3, #f368e0); }
+        .perspective-shift { background: linear-gradient(45deg, #feca57, #ff9ff3); }
+        .ripple-wave { background: linear-gradient(45deg, #48dbfb, #0abde3); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 AnimFX Advanced 3D Effects</h1>
+            <p>Experience the power of SheryJS-like 3D animations</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn category" onclick="testAllNew3DEffects()">🚀 Test All New 3D Effects</button>
+            <button class="btn" onclick="testCardFlip()">🃏 Card Flip</button>
+            <button class="btn" onclick="testCubeRotation()">🎲 Cube Rotation</button>
+            <button class="btn" onclick="testDepthLayers()">📐 Depth Layers</button>
+            <button class="btn" onclick="testHoverLift()">⬆️ Hover Lift</button>
+            <button class="btn" onclick="testPerspectiveShift()">🔄 Perspective Shift</button>
+            <button class="btn" onclick="testRippleWave()">🌊 Ripple Wave</button>
+            <button class="btn reset" onclick="resetAllEffects()">🔄 Reset All</button>
+        </div>
+
+        <div class="status" id="status">
+            Ready to test advanced 3D effects! Click any button above to start.
+        </div>
+
+        <h2 class="section-title">🎯 3D Card Effects</h2>
+        <div class="effects-grid">
+            <div class="effect-item card-flip" id="card1">
+                <span>Click to Flip<br>3D Card</span>
+            </div>
+            <div class="effect-item card-flip" id="card2">
+                <span>Interactive<br>Card Flip</span>
+            </div>
+            <div class="effect-item card-flip" id="card3">
+                <span>Smooth<br>Transition</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">🎲 3D Rotation Effects</h2>
+        <div class="effects-grid">
+            <div class="effect-item cube-rotation" id="cube1">
+                <span>Hover for<br>Cube Rotation</span>
+            </div>
+            <div class="effect-item cube-rotation" id="cube2">
+                <span>3D Spinning<br>Animation</span>
+            </div>
+            <div class="effect-item cube-rotation" id="cube3">
+                <span>Multi-Axis<br>Rotation</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">📐 3D Depth & Perspective</h2>
+        <div class="effects-grid">
+            <div class="effect-item depth-layers" id="depth1">
+                <span>Move Mouse<br>for Depth</span>
+            </div>
+            <div class="effect-item depth-layers" id="depth2">
+                <span>3D Layer<br>Movement</span>
+            </div>
+            <div class="effect-item hover-lift" id="lift1">
+                <span>Hover for<br>3D Lift</span>
+            </div>
+            <div class="effect-item hover-lift" id="lift2">
+                <span>Smooth<br>Elevation</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">🔄 Advanced Perspective</h2>
+        <div class="effects-grid">
+            <div class="effect-item perspective-shift" id="perspective1">
+                <span>Mouse<br>Perspective</span>
+            </div>
+            <div class="effect-item perspective-shift" id="perspective2">
+                <span>Dynamic<br>3D Shift</span>
+            </div>
+            <div class="effect-item ripple-wave" id="ripple1">
+                <span>Hover for<br>Wave Effect</span>
+            </div>
+            <div class="effect-item ripple-wave" id="ripple2">
+                <span>3D Ripple<br>Animation</span>
+            </div>
+        </div>
+
+        <div class="console-log">
+            <h3>📋 Effect Log</h3>
+            <div id="log-container"></div>
+        </div>
+    </div>
+
+    <script src="dist/animfx.min.js"></script>
+    <script>
+        // Initialize AnimFX
+        const animFX = new AnimFX();
+        
+        // Logging function
+        function log(message) {
+            const logContainer = document.getElementById('log-container');
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `<span style="color: #4ecdc4;">[${new Date().toLocaleTimeString()}]</span> ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Update status
+            document.getElementById('status').textContent = message;
+        }
+
+        // Test individual effects
+        function testCardFlip() {
+            log('🃏 Testing 3D Card Flip effect...');
+            animFX.card3DFlip('.card-flip');
+        }
+
+        function testCubeRotation() {
+            log('🎲 Testing 3D Cube Rotation effect...');
+            animFX.cube3DRotation('.cube-rotation');
+        }
+
+        function testDepthLayers() {
+            log('📐 Testing 3D Depth Layers effect...');
+            animFX.depth3DLayers('.depth-layers');
+        }
+
+        function testHoverLift() {
+            log('⬆️ Testing 3D Hover Lift effect...');
+            animFX.hover3DLift('.hover-lift');
+        }
+
+        function testPerspectiveShift() {
+            log('🔄 Testing 3D Perspective Shift effect...');
+            animFX.perspective3DShift('.perspective-shift');
+        }
+
+        function testRippleWave() {
+            log('🌊 Testing 3D Ripple Wave effect...');
+            animFX.ripple3DWave('.ripple-wave');
+        }
+
+        // Test all new 3D effects
+        function testAllNew3DEffects() {
+            log('🚀 Testing ALL new 3D effects...');
+            
+            setTimeout(() => testCardFlip(), 500);
+            setTimeout(() => testCubeRotation(), 1000);
+            setTimeout(() => testDepthLayers(), 1500);
+            setTimeout(() => testHoverLift(), 2000);
+            setTimeout(() => testPerspectiveShift(), 2500);
+            setTimeout(() => testRippleWave(), 3000);
+            
+            setTimeout(() => {
+                log('✅ All new 3D effects activated! Try interacting with the elements.');
+            }, 3500);
+        }
+
+        // Reset all effects
+        function resetAllEffects() {
+            log('🔄 Resetting all effects...');
+            location.reload();
+        }
+
+        // Auto-initialize some effects on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            log('🎯 Advanced 3D Effects Demo loaded! Ready for testing.');
+            
+            // Add some basic styling and interactions
+            const effectItems = document.querySelectorAll('.effect-item');
+            effectItems.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+
+        // Add some visual feedback for interactions
+        document.querySelectorAll('.effect-item').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                item.style.transform += ' scale(1.02)';
+            });
+            
+            item.addEventListener('mouseleave', () => {
+                // Reset will be handled by the 3D effects
+            });
+        });
+    </script>
+</body>
+</html>

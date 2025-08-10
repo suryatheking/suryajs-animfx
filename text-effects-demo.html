@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimFX - Text Effects Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(15px);
+        }
+        
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .status-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .effects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .effect-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .effect-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .effect-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+        }
+        
+        .effect-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .demo-text {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .effect-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .effect-btn {
+            background: linear-gradient(45deg, #45b7d1, #96c93d);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .effect-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+        }
+        
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+        
+        .status.pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0.6;
+            font-size: 0.9rem;
+        }
+        
+        /* Animation classes for demo texts */
+        .typewriter-text { font-family: 'Courier New', monospace; }
+        .fade-text { opacity: 0; }
+        .letter-text { letter-spacing: 0px; }
+        .color-text { color: white; }
+        .split-text { overflow: hidden; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AnimFX Text Effects</h1>
+        <p>Comprehensive demonstration of all text animation effects</p>
+        <div class="status-bar">
+            <div class="status-indicator">
+                <span>📚 Library:</span>
+                <span id="libraryStatus">⏳ Loading...</span>
+            </div>
+            <div class="status-indicator">
+                <span>🎯 Effects Tested:</span>
+                <span id="effectsCount">0/5</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <button class="btn" onclick="testAllTextEffects()">🚀 Test All Text Effects</button>
+            <button class="btn" onclick="resetAllEffects()">🔄 Reset All</button>
+        </div>
+
+        <div class="effects-grid">
+            <!-- Text Effect 1: TypeWriter -->
+            <div class="effect-card">
+                <h3 class="effect-title">Effect 1: TypeWriter</h3>
+                <p class="effect-description">Simulates typing text character by character with cursor effect</p>
+                <div class="demo-text typewriter-text" id="text1">Welcome to AnimFX TypeWriter Effect!</div>
+                <div class="effect-controls">
+                    <button class="effect-btn" onclick="testTextEffect(1)">Test Effect</button>
+                    <button class="effect-btn reset-btn" onclick="resetTextEffect(1)">Reset</button>
+                </div>
+                <div class="status pending" id="status1">⏳ Ready to test</div>
+            </div>
+
+            <!-- Text Effect 2: Fade In Up -->
+            <div class="effect-card">
+                <h3 class="effect-title">Effect 2: Fade In Up</h3>
+                <p class="effect-description">Text fades in while sliding up from below</p>
+                <div class="demo-text fade-text" id="text2">Beautiful Fade In Up Animation</div>
+                <div class="effect-controls">
+                    <button class="effect-btn" onclick="testTextEffect(2)">Test Effect</button>
+                    <button class="effect-btn reset-btn" onclick="resetTextEffect(2)">Reset</button>
+                </div>
+                <div class="status pending" id="status2">⏳ Ready to test</div>
+            </div>
+
+            <!-- Text Effect 3: Letter Spacing -->
+            <div class="effect-card">
+                <h3 class="effect-title">Effect 3: Letter Spacing</h3>
+                <p class="effect-description">Animates letter spacing from compressed to expanded</p>
+                <div class="demo-text letter-text" id="text3">LETTER SPACING EFFECT</div>
+                <div class="effect-controls">
+                    <button class="effect-btn" onclick="testTextEffect(3)">Test Effect</button>
+                    <button class="effect-btn reset-btn" onclick="resetTextEffect(3)">Reset</button>
+                </div>
+                <div class="status pending" id="status3">⏳ Ready to test</div>
+            </div>
+
+            <!-- Text Effect 4: Color Wave -->
+            <div class="effect-card">
+                <h3 class="effect-title">Effect 4: Color Wave</h3>
+                <p class="effect-description">Colors wave through the text creating rainbow effect</p>
+                <div class="demo-text color-text" id="text4">Colorful Wave Animation</div>
+                <div class="effect-controls">
+                    <button class="effect-btn" onclick="testTextEffect(4)">Test Effect</button>
+                    <button class="effect-btn reset-btn" onclick="resetTextEffect(4)">Reset</button>
+                </div>
+                <div class="status pending" id="status4">⏳ Ready to test</div>
+            </div>
+
+            <!-- Text Effect 5: Split Reveal -->
+            <div class="effect-card">
+                <h3 class="effect-title">Effect 5: Split Reveal</h3>
+                <p class="effect-description">Text splits and reveals with staggered animation</p>
+                <div class="demo-text split-text" id="text5">Split and Reveal Text Effect</div>
+                <div class="effect-controls">
+                    <button class="effect-btn" onclick="testTextEffect(5)">Test Effect</button>
+                    <button class="effect-btn reset-btn" onclick="resetTextEffect(5)">Reset</button>
+                </div>
+                <div class="status pending" id="status5">⏳ Ready to test</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>AnimFX Text Effects Demo - Test each effect individually or all at once</p>
+    </div>
+
+    <!-- Load dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Load AnimFX Library -->
+    <script src="dist/animfx.min.js"></script>
+
+    <script>
+        let animfx = null;
+        let testedEffects = 0;
+        const totalEffects = 5;
+
+        // Initialize library when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeLibrary();
+        });
+
+        function initializeLibrary() {
+            try {
+                if (typeof AnimFX !== 'undefined') {
+                    animfx = new AnimFX({
+                        debug: true,
+                        autoInit: false
+                    });
+                    
+                    document.getElementById('libraryStatus').innerHTML = '✅ Ready';
+                    console.log('AnimFX library loaded successfully');
+                } else {
+                    throw new Error('AnimFX not found');
+                }
+            } catch (error) {
+                document.getElementById('libraryStatus').innerHTML = '❌ Error';
+                console.error('Failed to initialize AnimFX:', error);
+            }
+        }
+
+        function testTextEffect(effectNumber) {
+            if (!animfx) {
+                updateStatus(effectNumber, 'error', '❌ Library not loaded');
+                return;
+            }
+
+            try {
+                updateStatus(effectNumber, 'pending', '⏳ Testing...');
+                
+                // Reset the text element first
+                resetTextEffect(effectNumber, false);
+                
+                // Wait a moment then apply effect
+                setTimeout(() => {
+                    const textElement = document.getElementById(`text${effectNumber}`);
+                    
+                    // Apply the text effect
+                    animfx.textEffect(effectNumber, textElement);
+                    
+                    // Mark as successful after a delay
+                    setTimeout(() => {
+                        updateStatus(effectNumber, 'success', '✅ Effect applied successfully');
+                        updateEffectsCounter();
+                    }, 1000);
+                    
+                }, 100);
+                
+            } catch (error) {
+                updateStatus(effectNumber, 'error', `❌ Error: ${error.message}`);
+                console.error(`Text Effect ${effectNumber} failed:`, error);
+            }
+        }
+
+        function resetTextEffect(effectNumber, updateCounter = true) {
+            const textElement = document.getElementById(`text${effectNumber}`);
+            const statusElement = document.getElementById(`status${effectNumber}`);
+            
+            // Reset element styles
+            textElement.style.cssText = '';
+            textElement.className = textElement.className.split(' ')[0]; // Keep base class
+            
+            // Reset specific styles based on effect
+            switch(effectNumber) {
+                case 1: // TypeWriter
+                    textElement.textContent = 'Welcome to AnimFX TypeWriter Effect!';
+                    textElement.classList.add('typewriter-text');
+                    break;
+                case 2: // Fade In Up
+                    textElement.textContent = 'Beautiful Fade In Up Animation';
+                    textElement.classList.add('fade-text');
+                    textElement.style.opacity = '0';
+                    textElement.style.transform = 'translateY(20px)';
+                    break;
+                case 3: // Letter Spacing
+                    textElement.textContent = 'LETTER SPACING EFFECT';
+                    textElement.classList.add('letter-text');
+                    textElement.style.letterSpacing = '0px';
+                    break;
+                case 4: // Color Wave
+                    textElement.textContent = 'Colorful Wave Animation';
+                    textElement.classList.add('color-text');
+                    textElement.style.color = 'white';
+                    break;
+                case 5: // Split Reveal
+                    textElement.textContent = 'Split and Reveal Text Effect';
+                    textElement.classList.add('split-text');
+                    break;
+            }
+            
+            statusElement.className = 'status pending';
+            statusElement.textContent = '⏳ Ready to test';
+            
+            if (updateCounter) {
+                testedEffects = Math.max(0, testedEffects - 1);
+                updateEffectsCounter();
+            }
+        }
+
+        function testAllTextEffects() {
+            console.log('Testing all text effects...');
+            testedEffects = 0;
+            
+            for (let i = 1; i <= totalEffects; i++) {
+                setTimeout(() => {
+                    testTextEffect(i);
+                }, i * 500); // Stagger the tests
+            }
+        }
+
+        function resetAllEffects() {
+            console.log('Resetting all effects...');
+            testedEffects = 0;
+            
+            for (let i = 1; i <= totalEffects; i++) {
+                resetTextEffect(i, false);
+            }
+            updateEffectsCounter();
+        }
+
+        function updateStatus(effectNumber, type, message) {
+            const statusElement = document.getElementById(`status${effectNumber}`);
+            statusElement.className = `status ${type}`;
+            statusElement.textContent = message;
+        }
+
+        function updateEffectsCounter() {
+            const successCount = document.querySelectorAll('.status.success').length;
+            document.getElementById('effectsCount').textContent = `${successCount}/${totalEffects}`;
+        }
+
+        // Auto-test on load (optional)
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                console.log('Page loaded, AnimFX ready for text effects testing');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

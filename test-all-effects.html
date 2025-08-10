@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimFX.js - Complete Effects Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #636e72;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .test-section {
+            margin: 40px 0;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            background: #f8f9fa;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .status-ready { background: #00b894; }
+        .status-running { background: #fdcb6e; animation: pulse 1s infinite; }
+        .status-complete { background: #6c5ce7; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.reset-btn {
+            background: linear-gradient(45deg, #e17055, #d63031);
+        }
+
+        .btn.test-all-btn {
+            background: linear-gradient(45deg, #00b894, #00a085);
+            font-size: 16px;
+            padding: 12px 25px;
+        }
+
+        /* Image Effects Grid */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .image-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .demo-image, .effect-target {
+            width: 100%;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .image-info {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .image-info h4 {
+            color: #2d3436;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .image-info p {
+            color: #636e72;
+            font-size: 0.9em;
+        }
+
+        /* Text Effects */
+        .text-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .text-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .text-animate {
+            margin: 10px 0;
+        }
+
+        .text-animate h3 {
+            font-size: 1.5em;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        .text-animate p {
+            font-size: 1.1em;
+            color: #636e72;
+        }
+
+        /* Color variations for demo images */
+        .img-1 { background: linear-gradient(45deg, #ff6b6b, #ee5a24); }
+        .img-2 { background: linear-gradient(45deg, #4ecdc4, #44a08d); }
+        .img-3 { background: linear-gradient(45deg, #45b7d1, #96c93d); }
+        .img-4 { background: linear-gradient(45deg, #f093fb, #f5576c); }
+        .img-5 { background: linear-gradient(45deg, #ffeaa7, #fab1a0); }
+        .img-6 { background: linear-gradient(45deg, #a29bfe, #6c5ce7); }
+
+        /* Results Display */
+        .results {
+            margin: 30px 0;
+            padding: 20px;
+            background: #2d3436;
+            color: white;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .results h3 {
+            color: #74b9ff;
+            margin-bottom: 10px;
+        }
+
+        .log-entry {
+            margin: 5px 0;
+            padding: 2px 0;
+        }
+
+        .log-success { color: #00b894; }
+        .log-error { color: #e17055; }
+        .log-info { color: #74b9ff; }
+        .log-warning { color: #fdcb6e; }
+
+        /* Master Controls */
+        .master-controls {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .master-controls h2 {
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .master-controls .controls {
+            gap: 15px;
+        }
+
+        .master-controls .btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            font-size: 16px;
+            padding: 12px 25px;
+        }
+
+        .master-controls .btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(45deg, #00b894, #00a085);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            min-width: 100px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #636e72;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 AnimFX.js Complete Effects Test</h1>
+        <p class="subtitle">Comprehensive testing of all 10 animation effects (5 Image + 5 Text)</p>
+
+        <!-- Master Controls -->
+        <div class="master-controls">
+            <h2>🎮 Master Test Controls</h2>
+            <div class="controls">
+                <button class="btn test-all-btn" onclick="runCompleteTest()">🚀 Test All Effects</button>
+                <button class="btn" onclick="runImageEffectsTest()">🖼️ Test All Image Effects</button>
+                <button class="btn" onclick="runTextEffectsTest()">📝 Test All Text Effects</button>
+                <button class="btn reset-btn" onclick="resetAllElements()">🔄 Reset Everything</button>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalTests">0</div>
+                    <div class="stat-label">Total Tests</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="passedTests">0</div>
+                    <div class="stat-label">Passed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="failedTests">0</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="elementsAnimated">0</div>
+                    <div class="stat-label">Elements</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Effects Test Section -->
+        <div class="test-section">
+            <h2 class="section-title">
+                🖼️ Image Effects Test
+                <span class="status-indicator" id="imageStatus"></span>
+            </h2>
+            
+            <div class="controls">
+                <button class="btn" onclick="testImageEffect(1)">Effect 1: Fade Scale</button>
+                <button class="btn" onclick="testImageEffect(2)">Effect 2: Slide Rotate</button>
+                <button class="btn" onclick="testImageEffect(3)">Effect 3: Zoom Blur</button>
+                <button class="btn" onclick="testImageEffect(4)">Effect 4: Flip Reveal</button>
+                <button class="btn" onclick="testImageEffect(5)">Effect 5: Glitch</button>
+                <button class="btn reset-btn" onclick="resetImages()">Reset Images</button>
+            </div>
+
+            <div class="image-grid">
+                <div class="image-card">
+                    <div class="demo-image effect-target img-1">Demo Image 1</div>
+                    <div class="image-info">
+                        <h4>Test Target 1</h4>
+                        <p>Primary test element</p>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="demo-image effect-target img-2">Demo Image 2</div>
+                    <div class="image-info">
+                        <h4>Test Target 2</h4>
+                        <p>Secondary test element</p>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="demo-image effect-target img-3">Demo Image 3</div>
+                    <div class="image-info">
+                        <h4>Test Target 3</h4>
+                        <p>Tertiary test element</p>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="demo-image effect-target img-4">Demo Image 4</div>
+                    <div class="image-info">
+                        <h4>Test Target 4</h4>
+                        <p>Quaternary test element</p>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="demo-image effect-target img-5">Demo Image 5</div>
+                    <div class="image-info">
+                        <h4>Test Target 5</h4>
+                        <p>Quinary test element</p>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="demo-image effect-target img-6">Demo Image 6</div>
+                    <div class="image-info">
+                        <h4>Test Target 6</h4>
+                        <p>Final test element</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Effects Test Section -->
+        <div class="test-section">
+            <h2 class="section-title">
+                📝 Text Effects Test
+                <span class="status-indicator" id="textStatus"></span>
+            </h2>
+            
+            <div class="controls">
+                <button class="btn" onclick="testTextEffect(1)">Effect 1: Typewriter</button>
+                <button class="btn" onclick="testTextEffect(2)">Effect 2: Fade Up</button>
+                <button class="btn" onclick="testTextEffect(3)">Effect 3: Letter Spacing</button>
+                <button class="btn" onclick="testTextEffect(4)">Effect 4: Color Wave</button>
+                <button class="btn" onclick="testTextEffect(5)">Effect 5: Split Reveal</button>
+                <button class="btn reset-btn" onclick="resetTexts()">Reset Texts</button>
+            </div>
+
+            <div class="text-grid">
+                <div class="text-card">
+                    <div class="text-animate">
+                        <h3>Amazing Animation</h3>
+                        <p>This text will be animated with beautiful effects</p>
+                    </div>
+                </div>
+                <div class="text-card">
+                    <div class="text-animate">
+                        <h3>Smooth Transitions</h3>
+                        <p>Watch as each character comes to life</p>
+                    </div>
+                </div>
+                <div class="text-card">
+                    <div class="text-animate">
+                        <h3>Professional Quality</h3>
+                        <p>Production-ready animation effects</p>
+                    </div>
+                </div>
+                <div class="text-card">
+                    <div class="text-animate">
+                        <h3>Easy Integration</h3>
+                        <p>Simple API for complex animations</p>
+                    </div>
+                </div>
+                <div class="text-card">
+                    <div class="text-animate">
+                        <h3>Cross Browser</h3>
+                        <p>Works perfectly on all modern browsers</p>
+                    </div>
+                </div>
+                <div class="text-card">
+                    <div class="text-animate">
+                        <h3>Zero Dependencies</h3>
+                        <p>Pure JavaScript with no external libraries</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="test-section">
+            <h2 class="section-title">📊 Test Results & Console Log</h2>
+            <div class="results" id="testResults">
+                <h3>🔍 Test Log:</h3>
+                <div class="log-entry log-info">Ready to run tests. Click any button above to start testing!</div>
+            </div>
+        </div>
+
+        <!-- Auto-trigger Test Section -->
+        <div class="test-section">
+            <h2 class="section-title">🏷️ Auto-Trigger Test (Data Attributes)</h2>
+            <p style="text-align: center; margin-bottom: 20px;">These elements use data attributes and should animate automatically on page load:</p>
+            
+            <div class="image-grid">
+                <div class="image-card">
+                    <div class="demo-image img-1" data-image-effect="1">Auto Effect 1</div>
+                    <div class="image-info">
+                        <h4>data-image-effect="1"</h4>
+                        <p>Should fade scale automatically</p>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="demo-image img-2" data-image-effect="2">Auto Effect 2</div>
+                    <div class="image-info">
+                        <h4>data-image-effect="2"</h4>
+                        <p>Should slide rotate automatically</p>
+                    </div>
+                </div>
+                <div class="image-card">
+                    <div class="demo-image img-3" data-image-effect="3">Auto Effect 3</div>
+                    <div class="image-info">
+                        <h4>data-image-effect="3"</h4>
+                        <p>Should zoom blur automatically</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-grid">
+                <div class="text-card">
+                    <h3 data-text-effect="1">Auto Text Effect 1</h3>
+                    <p>This should typewrite automatically</p>
+                </div>
+                <div class="text-card">
+                    <h3 data-text-effect="2">Auto Text Effect 2</h3>
+                    <p>This should fade up automatically</p>
+                </div>
+                <div class="text-card">
+                    <h3 data-text-effect="4">Auto Text Effect 4</h3>
+                    <p>This should color wave automatically</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include AnimFX Library -->
+    <script src="dist/animfx.min.js"></script>
+    
+    <script>
+        // Test tracking variables
+        let testStats = {
+            total: 0,
+            passed: 0,
+            failed: 0,
+            elementsAnimated: 0
+        };
+
+        // Logging function
+        function log(message, type = 'info') {
+            const results = document.getElementById('testResults');
+            const timestamp = new Date().toLocaleTimeString();
+            const logClass = `log-${type}`;
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${logClass}`;
+            logEntry.innerHTML = `[${timestamp}] ${icon} ${message}`;
+            
+            results.appendChild(logEntry);
+            results.scrollTop = results.scrollHeight;
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalTests').textContent = testStats.total;
+            document.getElementById('passedTests').textContent = testStats.passed;
+            document.getElementById('failedTests').textContent = testStats.failed;
+            document.getElementById('elementsAnimated').textContent = testStats.elementsAnimated;
+            
+            const progress = testStats.total > 0 ? (testStats.passed / testStats.total) * 100 : 0;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        // Update status indicator
+        function updateStatus(elementId, status) {
+            const indicator = document.getElementById(elementId);
+            indicator.className = `status-indicator status-${status}`;
+        }
+
+        // Test individual image effect
+        function testImageEffect(effectNumber) {
+            log(`Testing Image Effect ${effectNumber}...`, 'info');
+            updateStatus('imageStatus', 'running');
+            
+            try {
+                resetImages();
+                
+                setTimeout(() => {
+                    const elements = document.querySelectorAll('.effect-target');
+                    log(`Found ${elements.length} image elements to animate`, 'info');
+                    
+                    animFX.imageEffect(effectNumber);
+                    
+                    testStats.total++;
+                    testStats.passed++;
+                    testStats.elementsAnimated += elements.length;
+                    
+                    log(`Image Effect ${effectNumber} executed successfully!`, 'success');
+                    updateStatus('imageStatus', 'complete');
+                    updateStats();
+                    
+                    setTimeout(() => updateStatus('imageStatus', 'ready'), 2000);
+                }, 100);
+                
+            } catch (error) {
+                testStats.total++;
+                testStats.failed++;
+                log(`Image Effect ${effectNumber} failed: ${error.message}`, 'error');
+                updateStatus('imageStatus', 'ready');
+                updateStats();
+            }
+        }
+
+        // Test individual text effect
+        function testTextEffect(effectNumber) {
+            log(`Testing Text Effect ${effectNumber}...`, 'info');
+            updateStatus('textStatus', 'running');
+            
+            try {
+                resetTexts();
+                
+                setTimeout(() => {
+                    const elements = document.querySelectorAll('.text-animate');
+                    log(`Found ${elements.length} text elements to animate`, 'info');
+                    
+                    animFX.textEffect(effectNumber);
+                    
+                    testStats.total++;
+                    testStats.passed++;
+                    testStats.elementsAnimated += elements.length;
+                    
+                    log(`Text Effect ${effectNumber} executed successfully!`, 'success');
+                    updateStatus('textStatus', 'complete');
+                    updateStats();
+                    
+                    setTimeout(() => updateStatus('textStatus', 'ready'), 2000);
+                }, 100);
+                
+            } catch (error) {
+                testStats.total++;
+                testStats.failed++;
+                log(`Text Effect ${effectNumber} failed: ${error.message}`, 'error');
+                updateStatus('textStatus', 'ready');
+                updateStats();
+            }
+        }
+
+        // Reset functions
+        function resetImages() {
+            const images = document.querySelectorAll('.effect-target, .demo-image');
+            images.forEach(img => {
+                img.style.opacity = '1';
+                img.style.transform = 'none';
+                img.style.filter = 'none';
+                img.style.transition = 'none';
+                img.classList.remove('glitch-effect');
+                img.offsetHeight; // Force reflow
+                setTimeout(() => img.style.transition = '', 50);
+            });
+        }
+
+        function resetTexts() {
+            const texts = document.querySelectorAll('.text-animate, .text-animate h3, .text-animate p');
+            texts.forEach(text => {
+                text.style.opacity = '1';
+                text.style.transform = 'none';
+                text.style.letterSpacing = 'normal';
+                text.style.color = '';
+                text.style.borderRight = 'none';
+                text.style.animation = 'none';
+                
+                // Restore original text content
+                const originalText = text.getAttribute('data-original-text');
+                if (originalText) {
+                    text.textContent = originalText;
+                }
+            });
+        }
+
+        function resetAllElements() {
+            log('Resetting all elements...', 'info');
+            resetImages();
+            resetTexts();
+            log('All elements reset successfully!', 'success');
+        }
+
+        // Comprehensive test functions
+        function runImageEffectsTest() {
+            log('🖼️ Starting comprehensive image effects test...', 'info');
+            
+            let currentEffect = 1;
+            function runNextImageEffect() {
+                if (currentEffect <= 5) {
+                    testImageEffect(currentEffect);
+                    currentEffect++;
+                    setTimeout(runNextImageEffect, 3000);
+                } else {
+                    log('🎉 All image effects test completed!', 'success');
+                }
+            }
+            
+            runNextImageEffect();
+        }
+
+        function runTextEffectsTest() {
+            log('📝 Starting comprehensive text effects test...', 'info');
+            
+            let currentEffect = 1;
+            function runNextTextEffect() {
+                if (currentEffect <= 5) {
+                    testTextEffect(currentEffect);
+                    currentEffect++;
+                    setTimeout(runNextTextEffect, 3000);
+                } else {
+                    log('🎉 All text effects test completed!', 'success');
+                }
+            }
+            
+            runNextTextEffect();
+        }
+
+        function runCompleteTest() {
+            log('🚀 Starting complete effects test suite...', 'info');
+            
+            // Reset stats
+            testStats = { total: 0, passed: 0, failed: 0, elementsAnimated: 0 };
+            updateStats();
+            
+            // Clear log
+            const results = document.getElementById('testResults');
+            results.innerHTML = '<h3>🔍 Complete Test Log:</h3>';
+            
+            // Run image effects first, then text effects
+            runImageEffectsTest();
+            
+            setTimeout(() => {
+                runTextEffectsTest();
+            }, 16000); // Wait for image effects to complete
+            
+            setTimeout(() => {
+                log('🎊 Complete test suite finished!', 'success');
+                log(`Final Results: ${testStats.passed}/${testStats.total} tests passed, ${testStats.elementsAnimated} elements animated`, 'info');
+            }, 32000);
+        }
+
+        // Store original text content for reset
+        function storeOriginalText() {
+            const textElements = document.querySelectorAll('.text-animate, .text-animate h3, .text-animate p');
+            textElements.forEach(element => {
+                element.setAttribute('data-original-text', element.textContent);
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🎨 AnimFX.js Complete Effects Test loaded!', 'success');
+            log('Available tests: 5 Image Effects + 5 Text Effects = 10 Total', 'info');
+            log('Click any button to start testing individual effects', 'info');
+            log('Use "Test All Effects" for comprehensive testing', 'info');
+            
+            // Store original text content
+            storeOriginalText();
+            
+            // Initialize status indicators
+            updateStatus('imageStatus', 'ready');
+            updateStatus('textStatus', 'ready');
+            
+            // Initialize stats
+            updateStats();
+            
+            console.log('🧪 AnimFX Test Suite Ready!');
+            console.log('Available functions:');
+            console.log('- testImageEffect(1-5)');
+            console.log('- testTextEffect(1-5)');
+            console.log('- runCompleteTest()');
+            console.log('- resetAllElements()');
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key >= '1' && e.key <= '5') {
+                const effectNum = parseInt(e.key);
+                if (e.shiftKey) {
+                    testTextEffect(effectNum);
+                } else {
+                    testImageEffect(effectNum);
+                }
+                e.preventDefault();
+            } else if (e.key === 'r' || e.key === 'R') {
+                resetAllElements();
+                e.preventDefault();
+            } else if (e.key === 't' || e.key === 'T') {
+                runCompleteTest();
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

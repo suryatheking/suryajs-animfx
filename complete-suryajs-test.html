@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuryaJS - Complete Effects Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        .summary {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            border-left: 5px solid #667eea;
+            text-align: center;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-number.success { color: #28a745; }
+        .stat-number.error { color: #dc3545; }
+        .stat-number.total { color: #667eea; }
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .effects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .effect-category {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .effect-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .effect-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .effect-indicator.success { background: #28a745; }
+        .effect-indicator.error { background: #dc3545; }
+        .effect-indicator.testing { background: #ffc107; }
+        .effect-indicator.pending { background: #6c757d; }
+        .demo-image {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin: 4px;
+        }
+        .text-animate {
+            font-size: 1rem;
+            color: #333;
+            margin: 8px 0;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .advanced-card {
+            width: 100px;
+            height: 70px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .console {
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .library-status {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .library-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .library-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .library-status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 SuryaJS Complete Effects Test</h1>
+            <p>Testing ALL animation effects to verify functionality</p>
+        </div>
+
+        <div id="libraryStatus" class="library-status loading">
+            🔄 Initializing SuryaJS library...
+        </div>
+
+        <div class="summary">
+            <h2>📊 Test Results</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number success" id="passedCount">0</div>
+                    <div>Passed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number error" id="failedCount">0</div>
+                    <div>Failed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number total" id="totalCount">20</div>
+                    <div>Total</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="testAllEffects()" disabled>🧪 Test ALL Effects</button>
+            <button class="btn" onclick="testImageEffects()" disabled>📸 Test Images</button>
+            <button class="btn" onclick="testTextEffects()" disabled>📝 Test Text</button>
+            <button class="btn" onclick="testAdvancedEffects()" disabled>⚡ Test Advanced</button>
+            <button class="btn" onclick="resetAll()" disabled>🔄 Reset</button>
+        </div>
+
+        <div class="effects-grid">
+            <!-- Image Effects -->
+            <div class="effect-category">
+                <h3>📸 Image Effects</h3>
+                <div class="effect-item">
+                    <span>1. fadeInScale</span>
+                    <span class="effect-indicator pending" id="img1"></span>
+                </div>
+                <div class="effect-item">
+                    <span>2. slideInRotate</span>
+                    <span class="effect-indicator pending" id="img2"></span>
+                </div>
+                <div class="effect-item">
+                    <span>3. zoomBlur</span>
+                    <span class="effect-indicator pending" id="img3"></span>
+                </div>
+                <div class="effect-item">
+                    <span>4. flipReveal</span>
+                    <span class="effect-indicator pending" id="img4"></span>
+                </div>
+                <div class="effect-item">
+                    <span>5. glitchEffect</span>
+                    <span class="effect-indicator pending" id="img5"></span>
+                </div>
+                <div>
+                    <img id="testImg1" class="demo-image" src="https://picsum.photos/80/60?random=1">
+                    <img id="testImg2" class="demo-image" src="https://picsum.photos/80/60?random=2">
+                    <img id="testImg3" class="demo-image" src="https://picsum.photos/80/60?random=3">
+                    <img id="testImg4" class="demo-image" src="https://picsum.photos/80/60?random=4">
+                    <img id="testImg5" class="demo-image" src="https://picsum.photos/80/60?random=5">
+                </div>
+            </div>
+
+            <!-- Text Effects -->
+            <div class="effect-category">
+                <h3>📝 Text Effects</h3>
+                <div class="effect-item">
+                    <span>1. typeWriter</span>
+                    <span class="effect-indicator pending" id="text1"></span>
+                </div>
+                <div class="effect-item">
+                    <span>2. fadeInUp</span>
+                    <span class="effect-indicator pending" id="text2"></span>
+                </div>
+                <div class="effect-item">
+                    <span>3. letterSpacing</span>
+                    <span class="effect-indicator pending" id="text3"></span>
+                </div>
+                <div class="effect-item">
+                    <span>4. colorWave</span>
+                    <span class="effect-indicator pending" id="text4"></span>
+                </div>
+                <div class="effect-item">
+                    <span>5. splitReveal</span>
+                    <span class="effect-indicator pending" id="text5"></span>
+                </div>
+                <div>
+                    <div id="testText1" class="text-animate">SuryaJS Magic</div>
+                    <div id="testText2" class="text-animate">Beautiful Animation</div>
+                    <div id="testText3" class="text-animate">Letter Spacing</div>
+                    <div id="testText4" class="text-animate">Color Wave</div>
+                    <div id="testText5" class="text-animate">Split Reveal</div>
+                </div>
+            </div>
+
+            <!-- Advanced Effects -->
+            <div class="effect-category">
+                <h3>⚡ Advanced Effects</h3>
+                <div class="effect-item">
+                    <span>mouseFollower</span>
+                    <span class="effect-indicator pending" id="adv1"></span>
+                </div>
+                <div class="effect-item">
+                    <span>mouseMagnet</span>
+                    <span class="effect-indicator pending" id="adv2"></span>
+                </div>
+                <div class="effect-item">
+                    <span>tilt3D</span>
+                    <span class="effect-indicator pending" id="adv3"></span>
+                </div>
+                <div class="effect-item">
+                    <span>parallax3D</span>
+                    <span class="effect-indicator pending" id="adv4"></span>
+                </div>
+                <div class="effect-item">
+                    <span>magneticPull</span>
+                    <span class="effect-indicator pending" id="adv5"></span>
+                </div>
+                <div class="effect-item">
+                    <span>liquidDistortion</span>
+                    <span class="effect-indicator pending" id="adv6"></span>
+                </div>
+                <div class="effect-item">
+                    <span>floatingAnimation</span>
+                    <span class="effect-indicator pending" id="adv7"></span>
+                </div>
+                <div class="effect-item">
+                    <span>morphingShape</span>
+                    <span class="effect-indicator pending" id="adv8"></span>
+                </div>
+                <div class="effect-item">
+                    <span>card3DFlip</span>
+                    <span class="effect-indicator pending" id="adv9"></span>
+                </div>
+                <div class="effect-item">
+                    <span>hover3DLift</span>
+                    <span class="effect-indicator pending" id="adv10"></span>
+                </div>
+                <div>
+                    <div id="testAdv1" class="advanced-card">Follow</div>
+                    <div id="testAdv2" class="advanced-card">Magnet</div>
+                    <div id="testAdv3" class="advanced-card">Tilt</div>
+                    <div id="testAdv4" class="advanced-card">Parallax</div>
+                    <div id="testAdv5" class="advanced-card">Pull</div>
+                    <div id="testAdv6" class="advanced-card">Liquid</div>
+                    <div id="testAdv7" class="advanced-card">Float</div>
+                    <div id="testAdv8" class="advanced-card">Morph</div>
+                    <div id="testAdv9" class="advanced-card">Flip</div>
+                    <div id="testAdv10" class="advanced-card">Lift</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="console" id="console">
+            <div>🚀 SuryaJS Complete Effects Test Console</div>
+        </div>
+    </div>
+
+    <script src="dist/animfx.min.js"></script>
+    <script>
+        let suryajs = null;
+        let stats = { passed: 0, failed: 0, total: 20 };
+
+        const effects = {
+            image: [
+                { id: 1, name: 'fadeInScale', element: 'testImg1', indicator: 'img1' },
+                { id: 2, name: 'slideInRotate', element: 'testImg2', indicator: 'img2' },
+                { id: 3, name: 'zoomBlur', element: 'testImg3', indicator: 'img3' },
+                { id: 4, name: 'flipReveal', element: 'testImg4', indicator: 'img4' },
+                { id: 5, name: 'glitchEffect', element: 'testImg5', indicator: 'img5' }
+            ],
+            text: [
+                { id: 1, name: 'typeWriter', element: 'testText1', indicator: 'text1' },
+                { id: 2, name: 'fadeInUp', element: 'testText2', indicator: 'text2' },
+                { id: 3, name: 'letterSpacing', element: 'testText3', indicator: 'text3' },
+                { id: 4, name: 'colorWave', element: 'testText4', indicator: 'text4' },
+                { id: 5, name: 'splitReveal', element: 'testText5', indicator: 'text5' }
+            ],
+            advanced: [
+                { name: 'mouseFollower', element: 'testAdv1', indicator: 'adv1' },
+                { name: 'mouseMagnet', element: 'testAdv2', indicator: 'adv2' },
+                { name: 'tilt3D', element: 'testAdv3', indicator: 'adv3' },
+                { name: 'parallax3D', element: 'testAdv4', indicator: 'adv4' },
+                { name: 'magneticPull', element: 'testAdv5', indicator: 'adv5' },
+                { name: 'liquidDistortion', element: 'testAdv6', indicator: 'adv6' },
+                { name: 'floatingAnimation', element: 'testAdv7', indicator: 'adv7' },
+                { name: 'morphingShape', element: 'testAdv8', indicator: 'adv8' },
+                { name: 'card3DFlip', element: 'testAdv9', indicator: 'adv9' },
+                { name: 'hover3DLift', element: 'testAdv10', indicator: 'adv10' }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initLibrary, 200);
+        });
+
+        function initLibrary() {
+            try {
+                log('🔍 Detecting SuryaJS library...');
+                
+                if (typeof window.animFX !== 'undefined' && window.animFX) {
+                    suryajs = window.animFX;
+                    log('✅ Using global animFX instance');
+                } else if (typeof AnimFX !== 'undefined') {
+                    suryajs = new AnimFX({ debug: true });
+                    log('✅ Created new AnimFX instance');
+                } else {
+                    throw new Error('SuryaJS library not found');
+                }
+
+                updateLibraryStatus('✅ SuryaJS library ready!', 'success');
+                enableButtons();
+                
+            } catch (error) {
+                updateLibraryStatus('❌ Library error: ' + error.message, 'error');
+                log('❌ Error: ' + error.message);
+            }
+        }
+
+        function updateLibraryStatus(message, type) {
+            const el = document.getElementById('libraryStatus');
+            el.textContent = message;
+            el.className = 'library-status ' + type;
+        }
+
+        function enableButtons() {
+            document.querySelectorAll('.btn').forEach(btn => btn.disabled = false);
+        }
+
+        function log(message) {
+            const console = document.getElementById('console');
+            const div = document.createElement('div');
+            div.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+            console.appendChild(div);
+            console.scrollTop = console.scrollHeight;
+        }
+
+        function updateIndicator(id, status) {
+            const indicator = document.getElementById(id);
+            if (indicator) indicator.className = 'effect-indicator ' + status;
+        }
+
+        function updateStats() {
+            document.getElementById('passedCount').textContent = stats.passed;
+            document.getElementById('failedCount').textContent = stats.failed;
+        }
+
+        function resetElement(el) {
+            if (!el) return;
+            el.style.cssText = '';
+            el.classList.remove('glitch-effect');
+        }
+
+        async function testAllEffects() {
+            log('🚀 Testing ALL effects...');
+            stats.passed = 0;
+            stats.failed = 0;
+            
+            await testImageEffects();
+            await delay(1000);
+            await testTextEffects();
+            await delay(1000);
+            await testAdvancedEffects();
+            
+            const rate = Math.round((stats.passed / stats.total) * 100);
+            log(`🎯 FINAL: ${stats.passed}/${stats.total} passed (${rate}%)`);
+        }
+
+        async function testImageEffects() {
+            log('📸 Testing image effects...');
+            for (const effect of effects.image) {
+                updateIndicator(effect.indicator, 'testing');
+                try {
+                    const el = document.getElementById(effect.element);
+                    if (!el) throw new Error('Element not found');
+                    if (!suryajs) throw new Error('Library not ready');
+                    
+                    resetElement(el);
+                    suryajs.imageEffect(effect.id, el);
+                    await delay(600);
+                    
+                    updateIndicator(effect.indicator, 'success');
+                    stats.passed++;
+                    log(`✅ ${effect.name} - PASSED`);
+                } catch (error) {
+                    updateIndicator(effect.indicator, 'error');
+                    stats.failed++;
+                    log(`❌ ${effect.name} - FAILED: ${error.message}`);
+                }
+                updateStats();
+                await delay(200);
+            }
+        }
+
+        async function testTextEffects() {
+            log('📝 Testing text effects...');
+            for (const effect of effects.text) {
+                updateIndicator(effect.indicator, 'testing');
+                try {
+                    const el = document.getElementById(effect.element);
+                    if (!el) throw new Error('Element not found');
+                    if (!suryajs) throw new Error('Library not ready');
+                    
+                    resetElement(el);
+                    suryajs.textEffect(effect.id, el);
+                    await delay(800);
+                    
+                    updateIndicator(effect.indicator, 'success');
+                    stats.passed++;
+                    log(`✅ ${effect.name} - PASSED`);
+                } catch (error) {
+                    updateIndicator(effect.indicator, 'error');
+                    stats.failed++;
+                    log(`❌ ${effect.name} - FAILED: ${error.message}`);
+                }
+                updateStats();
+                await delay(200);
+            }
+        }
+
+        async function testAdvancedEffects() {
+            log('⚡ Testing advanced effects...');
+            for (const effect of effects.advanced) {
+                updateIndicator(effect.indicator, 'testing');
+                try {
+                    const el = document.getElementById(effect.element);
+                    if (!el) throw new Error('Element not found');
+                    if (!suryajs) throw new Error('Library not ready');
+                    
+                    if (typeof suryajs[effect.name] !== 'function') {
+                        throw new Error(`Method ${effect.name} not found`);
+                    }
+                    
+                    resetElement(el);
+                    suryajs[effect.name]([el]);
+                    await delay(500);
+                    
+                    updateIndicator(effect.indicator, 'success');
+                    stats.passed++;
+                    log(`✅ ${effect.name} - PASSED`);
+                } catch (error) {
+                    updateIndicator(effect.indicator, 'error');
+                    stats.failed++;
+                    log(`❌ ${effect.name} - FAILED: ${error.message}`);
+                }
+                updateStats();
+                await delay(200);
+            }
+        }
+
+        function resetAll() {
+            log('🔄 Resetting all effects...');
+            
+            // Reset all elements
+            for (let i = 1; i <= 5; i++) {
+                resetElement(document.getElementById(`testImg${i}`));
+                resetElement(document.getElementById(`testText${i}`));
+            }
+            for (let i = 1; i <= 10; i++) {
+                resetElement(document.getElementById(`testAdv${i}`));
+            }
+            
+            // Reset indicators
+            document.querySelectorAll('.effect-indicator').forEach(ind => {
+                ind.className = 'effect-indicator pending';
+            });
+            
+            stats.passed = 0;
+            stats.failed = 0;
+            updateStats();
+            log('✅ Reset complete');
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

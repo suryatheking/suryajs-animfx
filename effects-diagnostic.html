@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimFX Effects Diagnostic Tool</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh; color: white; overflow-x: hidden;
+        }
+        .header {
+            text-align: center; padding: 30px 20px;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(15px);
+        }
+        .header h1 {
+            font-size: 2.8rem; margin-bottom: 10px;
+            background: linear-gradient(45deg, #e74c3c, #f39c12, #2ecc71);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .system-check {
+            background: rgba(255,255,255,0.05); border-radius: 15px;
+            padding: 25px; margin: 20px 0; backdrop-filter: blur(10px);
+        }
+        .check-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 15px; margin: 8px 0;
+            background: rgba(255,255,255,0.05); border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        .check-item.success { border-left-color: #2ecc71; }
+        .check-item.error { border-left-color: #e74c3c; }
+        .status-badge {
+            padding: 4px 12px; border-radius: 12px;
+            font-size: 0.85rem; font-weight: bold;
+        }
+        .status-badge.success { background: #2ecc71; color: white; }
+        .status-badge.error { background: #e74c3c; color: white; }
+        .status-badge.pending { background: #95a5a6; color: white; }
+        .controls { text-align: center; margin: 25px 0; }
+        .btn {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            border: none; color: white; padding: 12px 25px;
+            font-size: 1rem; border-radius: 20px; cursor: pointer;
+            margin: 0 8px; transition: all 0.3s ease;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn.success { background: linear-gradient(45deg, #2ecc71, #27ae60); }
+        .btn.danger { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .effects-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px; margin: 25px 0;
+        }
+        .effect-group {
+            background: rgba(255,255,255,0.05); border-radius: 12px;
+            padding: 20px; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .effect-group h3 { color: #3498db; margin-bottom: 15px; font-size: 1.3rem; }
+        .effect-item {
+            background: rgba(0,0,0,0.2); border-radius: 8px;
+            padding: 15px; margin: 10px 0; border-left: 3px solid #95a5a6;
+        }
+        .effect-item.testing { border-left-color: #f39c12; }
+        .effect-item.success { border-left-color: #2ecc71; }
+        .effect-item.error { border-left-color: #e74c3c; }
+        .effect-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 10px;
+        }
+        .effect-name { font-weight: bold; font-size: 1.1rem; }
+        .demo-element {
+            background: rgba(255,255,255,0.1); padding: 15px;
+            border-radius: 6px; margin: 10px 0; text-align: center;
+            min-height: 50px; display: flex; align-items: center;
+            justify-content: center; transition: all 0.3s ease;
+        }
+        .demo-image {
+            width: 80px; height: 60px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 6px; margin: 0 auto;
+        }
+        .error-details {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: 6px; padding: 10px; margin-top: 10px;
+            font-size: 0.9rem; font-family: 'Courier New', monospace;
+        }
+        .stats {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 15px; margin: 20px 0;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05); padding: 15px;
+            border-radius: 8px; text-align: center;
+        }
+        .stat-number { font-size: 1.8rem; font-weight: bold; margin-bottom: 5px; }
+        .stat-label { font-size: 0.9rem; opacity: 0.8; }
+        .console-log {
+            background: rgba(0,0,0,0.4); border-radius: 8px;
+            padding: 15px; margin: 20px 0;
+            font-family: 'Courier New', monospace; font-size: 0.85rem;
+            max-height: 200px; overflow-y: auto;
+        }
+        .log-entry { margin: 5px 0; padding: 3px 0; }
+        .log-entry.error { color: #e74c3c; }
+        .log-entry.success { color: #2ecc71; }
+        .log-entry.info { color: #3498db; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔍 AnimFX Effects Diagnostic Tool</h1>
+        <p>Comprehensive testing and debugging for all AnimFX effects</p>
+    </div>
+
+    <div class="container">
+        <div class="system-check">
+            <h2>🔧 System Status</h2>
+            <div class="check-item" id="gsapCheck">
+                <span>GSAP Library</span>
+                <span class="status-badge pending" id="gsapStatus">Checking...</span>
+            </div>
+            <div class="check-item" id="threejsCheck">
+                <span>Three.js Library</span>
+                <span class="status-badge pending" id="threejsStatus">Checking...</span>
+            </div>
+            <div class="check-item" id="animfxCheck">
+                <span>AnimFX Library</span>
+                <span class="status-badge pending" id="animfxStatus">Checking...</span>
+            </div>
+            <div class="check-item" id="domCheck">
+                <span>DOM Ready</span>
+                <span class="status-badge pending" id="domStatus">Checking...</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn success" onclick="runFullDiagnostic()">🚀 Run Full Diagnostic</button>
+            <button class="btn" onclick="testIndividualEffects()">🎯 Test Individual</button>
+            <button class="btn danger" onclick="resetAllTests()">🔄 Reset All</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTests">15</div>
+                <div class="stat-label">Total Tests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="passedTests">0</div>
+                <div class="stat-label">Passed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="failedTests">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="successRate">0%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+        </div>
+
+        <div class="effects-grid">
+            <!-- Image Effects -->
+            <div class="effect-group">
+                <h3>🖼️ Image Effects</h3>
+                <div class="effect-item" id="imageEffect1">
+                    <div class="effect-header">
+                        <span class="effect-name">1. Fade In Scale</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element"><div class="demo-image" id="img1"></div></div>
+                </div>
+                <div class="effect-item" id="imageEffect2">
+                    <div class="effect-header">
+                        <span class="effect-name">2. Slide In Rotate</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element"><div class="demo-image" id="img2"></div></div>
+                </div>
+                <div class="effect-item" id="imageEffect3">
+                    <div class="effect-header">
+                        <span class="effect-name">3. Zoom Blur</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element"><div class="demo-image" id="img3"></div></div>
+                </div>
+                <div class="effect-item" id="imageEffect4">
+                    <div class="effect-header">
+                        <span class="effect-name">4. Flip Reveal</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element"><div class="demo-image" id="img4"></div></div>
+                </div>
+                <div class="effect-item" id="imageEffect5">
+                    <div class="effect-header">
+                        <span class="effect-name">5. Glitch Effect</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element"><div class="demo-image" id="img5"></div></div>
+                </div>
+            </div>
+
+            <!-- Text Effects -->
+            <div class="effect-group">
+                <h3>📝 Text Effects</h3>
+                <div class="effect-item" id="textEffect1">
+                    <div class="effect-header">
+                        <span class="effect-name">1. TypeWriter</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="text1">Sample TypeWriter Text</div>
+                </div>
+                <div class="effect-item" id="textEffect2">
+                    <div class="effect-header">
+                        <span class="effect-name">2. Fade In Up</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="text2">Fade In Up Animation</div>
+                </div>
+                <div class="effect-item" id="textEffect3">
+                    <div class="effect-header">
+                        <span class="effect-name">3. Letter Spacing</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="text3">LETTER SPACING</div>
+                </div>
+                <div class="effect-item" id="textEffect4">
+                    <div class="effect-header">
+                        <span class="effect-name">4. Color Wave</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="text4">Colorful Wave Text</div>
+                </div>
+                <div class="effect-item" id="textEffect5">
+                    <div class="effect-header">
+                        <span class="effect-name">5. Split Reveal</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="text5">Split Reveal Animation</div>
+                </div>
+            </div>
+
+            <!-- Advanced Effects -->
+            <div class="effect-group">
+                <h3>🚀 Advanced Effects</h3>
+                <div class="effect-item" id="advancedEffect1">
+                    <div class="effect-header">
+                        <span class="effect-name">1. Mouse Follower</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="mouseFollower">Hover to test</div>
+                </div>
+                <div class="effect-item" id="advancedEffect2">
+                    <div class="effect-header">
+                        <span class="effect-name">2. Mouse Magnet</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="mouseMagnet">Hover to test</div>
+                </div>
+                <div class="effect-item" id="advancedEffect3">
+                    <div class="effect-header">
+                        <span class="effect-name">3. 3D Tilt</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="tilt3D">3D Tilt Effect</div>
+                </div>
+                <div class="effect-item" id="advancedEffect4">
+                    <div class="effect-header">
+                        <span class="effect-name">4. Floating Animation</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="floating">Floating Effect</div>
+                </div>
+                <div class="effect-item" id="advancedEffect5">
+                    <div class="effect-header">
+                        <span class="effect-name">5. 3D Card Flip</span>
+                        <span class="status-badge pending">Pending</span>
+                    </div>
+                    <div class="demo-element" id="cardFlip">Card Flip Effect</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="console-log" id="consoleLog">
+            <div class="log-entry info">🔍 Diagnostic tool initialized. Ready to test effects...</div>
+        </div>
+    </div>
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="dist/animfx.min.js"></script>
+
+    <script>
+        let diagnosticState = {
+            animfx: null, totalTests: 15, completedTests: 0,
+            passedTests: 0, failedTests: 0, errors: [], isRunning: false
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Initializing AnimFX Diagnostic Tool...', 'info');
+            checkSystemStatus();
+        });
+
+        function log(message, type = 'info') {
+            const consoleLog = document.getElementById('consoleLog');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
+            consoleLog.appendChild(logEntry);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+            console.log(`[AnimFX Diagnostic] ${message}`);
+        }
+
+        function checkSystemStatus() {
+            // Check GSAP
+            if (typeof gsap !== 'undefined') {
+                updateCheckStatus('gsapCheck', 'gsapStatus', 'success', 'Loaded');
+                log('✅ GSAP library loaded successfully', 'success');
+            } else {
+                updateCheckStatus('gsapCheck', 'gsapStatus', 'error', 'Missing');
+                log('❌ GSAP library not found', 'error');
+            }
+
+            // Check Three.js
+            if (typeof THREE !== 'undefined') {
+                updateCheckStatus('threejsCheck', 'threejsStatus', 'success', 'Loaded');
+                log('✅ Three.js library loaded successfully', 'success');
+            } else {
+                updateCheckStatus('threejsCheck', 'threejsStatus', 'error', 'Missing');
+                log('❌ Three.js library not found', 'error');
+            }
+
+            // Check AnimFX
+            setTimeout(() => {
+                if (typeof AnimFX !== 'undefined') {
+                    try {
+                        diagnosticState.animfx = new AnimFX({ debug: true, autoInit: false });
+                        updateCheckStatus('animfxCheck', 'animfxStatus', 'success', 'Loaded');
+                        log('✅ AnimFX library loaded and initialized successfully', 'success');
+                    } catch (error) {
+                        updateCheckStatus('animfxCheck', 'animfxStatus', 'error', 'Error');
+                        log(`❌ AnimFX initialization failed: ${error.message}`, 'error');
+                        diagnosticState.errors.push(`AnimFX Init: ${error.message}`);
+                    }
+                } else {
+                    updateCheckStatus('animfxCheck', 'animfxStatus', 'error', 'Missing');
+                    log('❌ AnimFX library not found', 'error');
+                }
+            }, 500);
+
+            updateCheckStatus('domCheck', 'domStatus', 'success', 'Ready');
+            log('✅ DOM is ready', 'success');
+        }
+
+        function updateCheckStatus(checkId, statusId, type, text) {
+            const checkItem = document.getElementById(checkId);
+            const statusBadge = document.getElementById(statusId);
+            checkItem.className = `check-item ${type}`;
+            statusBadge.className = `status-badge ${type}`;
+            statusBadge.textContent = text;
+        }
+
+        function updateStats() {
+            document.getElementById('passedTests').textContent = diagnosticState.passedTests;
+            document.getElementById('failedTests').textContent = diagnosticState.failedTests;
+            const successRate = diagnosticState.completedTests > 0 ? 
+                Math.round((diagnosticState.passedTests / diagnosticState.completedTests) * 100) : 0;
+            document.getElementById('successRate').textContent = `${successRate}%`;
+        }
+
+        function updateEffectStatus(effectId, status, error = null) {
+            const effectItem = document.getElementById(effectId);
+            const statusBadge = effectItem.querySelector('.status-badge');
+            
+            effectItem.className = `effect-item ${status}`;
+            statusBadge.className = `status-badge ${status}`;
+            
+            switch(status) {
+                case 'testing':
+                    statusBadge.textContent = 'Testing...';
+                    break;
+                case 'success':
+                    statusBadge.textContent = 'Passed';
+                    diagnosticState.passedTests++;
+                    break;
+                case 'error':
+                    statusBadge.textContent = 'Failed';
+                    diagnosticState.failedTests++;
+                    if (error) {
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'error-details';
+                        errorDiv.textContent = error;
+                        effectItem.appendChild(errorDiv);
+                        diagnosticState.errors.push(`${effectId}: ${error}`);
+                    }
+                    break;
+            }
+            
+            diagnosticState.completedTests++;
+            updateStats();
+        }
+
+        async function runFullDiagnostic() {
+            if (diagnosticState.isRunning) return;
+            
+            diagnosticState.isRunning = true;
+            diagnosticState.completedTests = 0;
+            diagnosticState.passedTests = 0;
+            diagnosticState.failedTests = 0;
+            diagnosticState.errors = [];
+            
+            log('🚀 Starting full diagnostic test...', 'info');
+            
+            // Test Image Effects
+            for (let i = 1; i <= 5; i++) {
+                await testImageEffect(i);
+                await delay(600);
+            }
+            
+            // Test Text Effects
+            for (let i = 1; i <= 5; i++) {
+                await testTextEffect(i);
+                await delay(600);
+            }
+            
+            // Test Advanced Effects
+            const advancedEffects = ['mouseFollower', 'mouseMagnet', 'tilt3D', 'floating', 'cardFlip'];
+            for (let i = 0; i < advancedEffects.length; i++) {
+                await testAdvancedEffect(i + 1, advancedEffects[i]);
+                await delay(600);
+            }
+            
+            diagnosticState.isRunning = false;
+            log(`✅ Full diagnostic completed! ${diagnosticState.passedTests}/${diagnosticState.totalTests} tests passed`, 'success');
+        }
+
+        async function testImageEffect(effectNumber) {
+            const effectId = `imageEffect${effectNumber}`;
+            const elementId = `img${effectNumber}`;
+            
+            updateEffectStatus(effectId, 'testing');
+            log(`🖼️ Testing Image Effect ${effectNumber}...`, 'info');
+            
+            try {
+                if (!diagnosticState.animfx) throw new Error('AnimFX library not initialized');
+                
+                const element = document.getElementById(elementId);
+                if (!element) throw new Error('Demo element not found');
+                
+                element.style.cssText = '';
+                diagnosticState.animfx.imageEffect(effectNumber, element);
+                
+                await delay(400);
+                
+                const hasStyles = element.style.transform !== '' || 
+                                element.style.transition !== '' || 
+                                element.style.opacity !== '';
+                
+                if (hasStyles) {
+                    updateEffectStatus(effectId, 'success');
+                    log(`✅ Image Effect ${effectNumber} passed`, 'success');
+                } else {
+                    throw new Error('No visual changes detected');
+                }
+                
+            } catch (error) {
+                updateEffectStatus(effectId, 'error', error.message);
+                log(`❌ Image Effect ${effectNumber} failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testTextEffect(effectNumber) {
+            const effectId = `textEffect${effectNumber}`;
+            const elementId = `text${effectNumber}`;
+            
+            updateEffectStatus(effectId, 'testing');
+            log(`📝 Testing Text Effect ${effectNumber}...`, 'info');
+            
+            try {
+                if (!diagnosticState.animfx) throw new Error('AnimFX library not initialized');
+                
+                const element = document.getElementById(elementId);
+                if (!element) throw new Error('Demo element not found');
+                
+                const originalContent = element.textContent;
+                element.style.cssText = '';
+                
+                diagnosticState.animfx.textEffect(effectNumber, element);
+                
+                await delay(400);
+                
+                const hasStyles = element.style.transform !== '' || 
+                                element.style.transition !== '' || 
+                                element.style.opacity !== '';
+                const contentChanged = element.innerHTML !== originalContent;
+                
+                if (hasStyles || contentChanged) {
+                    updateEffectStatus(effectId, 'success');
+                    log(`✅ Text Effect ${effectNumber} passed`, 'success');
+                } else {
+                    throw new Error('No visual changes detected');
+                }
+                
+            } catch (error) {
+                updateEffectStatus(effectId, 'error', error.message);
+                log(`❌ Text Effect ${effectNumber} failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAdvancedEffect(effectNumber, effectName) {
+            const effectId = `advancedEffect${effectNumber}`;
+            const elementId = effectName;
+            
+            updateEffectStatus(effectId, 'testing');
+            log(`🚀 Testing Advanced Effect: ${effectName}...`, 'info');
+            
+            try {
+                if (!diagnosticState.animfx) throw new Error('AnimFX library not initialized');
+                
+                const element = document.getElementById(elementId);
+                if (!element) throw new Error('Demo element not found');
+                
+                element.style.cssText = '';
+                
+                // Test different advanced effects
+                switch(effectName) {
+                    case 'mouseFollower':
+                        if (typeof diagnosticState.animfx.mouseFollower === 'function') {
+                            diagnosticState.animfx.mouseFollower([element]);
+                        } else throw new Error('mouseFollower method not found');
+                        break;
+                    case 'mouseMagnet':
+                        if (typeof diagnosticState.animfx.mouseMagnet === 'function') {
+                            diagnosticState.animfx.mouseMagnet([element]);
+                        } else throw new Error('mouseMagnet method not found');
+                        break;
+                    case 'tilt3D':
+                        if (typeof diagnosticState.animfx.tilt3D === 'function') {
+                            diagnosticState.animfx.tilt3D([element]);
+                        } else throw new Error('tilt3D method not found');
+                        break;
+                    case 'floating':
+                        if (typeof diagnosticState.animfx.floatingAnimation === 'function') {
+                            diagnosticState.animfx.floatingAnimation([element]);
+                        } else throw new Error('floatingAnimation method not found');
+                        break;
+                    case 'cardFlip':
+                        if (typeof diagnosticState.animfx.cardFlip3D === 'function') {
+                            diagnosticState.animfx.cardFlip3D([element]);
+                        } else throw new Error('cardFlip3D method not found');
+                        break;
+                    default:
+                        throw new Error(`Unknown effect: ${effectName}`);
+                }
+                
+                await delay(400);
+                
+                updateEffectStatus(effectId, 'success');
+                log(`✅ Advanced Effect ${effectName} passed`, 'success');
+                
+            } catch (error) {
+                updateEffectStatus(effectId, 'error', error.message);
+                log(`❌ Advanced Effect ${effectName} failed: ${error.message}`, 'error');
+            }
+        }
+
+        function testIndividualEffects() {
+            log('🎯 Individual testing mode enabled. Click on any effect to test it individually.', 'info');
+        }
+
+        function resetAllTests() {
+            diagnosticState.completedTests = 0;
+            diagnosticState.passedTests = 0;
+            diagnosticState.failedTests = 0;
+            diagnosticState.errors = [];
+            
+            document.querySelectorAll('.effect-item').forEach(item => {
+                item.className = 'effect-item';
+                const statusBadge = item.querySelector('.status-badge');
+                statusBadge.className = 'status-badge pending';
+                statusBadge.textContent = 'Pending';
+                
+                const errorDetails = item.querySelector('.error-details');
+                if (errorDetails) errorDetails.remove();
+            });
+            
+            document.querySelectorAll('.demo-element, .demo-image').forEach(el => {
+                el.style.cssText = '';
+            });
+            
+            updateStats();
+            log('🔄 All tests reset', 'info');
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>

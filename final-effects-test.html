@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimFX - Final Effects Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; color: white; overflow-x: hidden;
+        }
+        .header {
+            text-align: center; padding: 30px 20px;
+            background: rgba(0,0,0,0.2); backdrop-filter: blur(15px);
+        }
+        .header h1 {
+            font-size: 3.5rem; margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section {
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(20px);
+            border-radius: 20px; padding: 30px; margin: 30px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .effects-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px; margin: 25px 0;
+        }
+        .effect-card {
+            background: rgba(255,255,255,0.05); border-radius: 15px;
+            padding: 20px; border: 1px solid rgba(255,255,255,0.1);
+            text-align: center; transition: all 0.3s ease;
+        }
+        .demo-element {
+            width: 120px; height: 80px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 10px; margin: 15px auto;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; cursor: pointer; font-size: 0.9rem;
+        }
+        .demo-text {
+            font-size: 1.3rem; font-weight: bold; margin: 15px 0;
+            cursor: pointer; min-height: 40px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn {
+            padding: 8px 16px; border: none; border-radius: 20px;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white; font-size: 0.85rem; cursor: pointer; margin: 5px;
+        }
+        .btn.test { background: linear-gradient(45deg, #ff6b6b, #ee5a24); }
+        .btn.reset { background: linear-gradient(45deg, #636e72, #2d3436); }
+        .result { font-size: 0.8rem; margin-top: 8px; min-height: 20px; }
+        .success { color: #2ecc71; } .error { color: #e74c3c; } .warning { color: #f39c12; }
+        .master-controls { text-align: center; margin: 30px 0; }
+        .master-btn {
+            padding: 15px 30px; border: none; border-radius: 30px;
+            font-size: 1.1rem; font-weight: bold; cursor: pointer; margin: 10px;
+        }
+        .test-all { background: linear-gradient(45deg, #ff6b6b, #ee5a24); color: white; }
+        .reset-all { background: linear-gradient(45deg, #636e72, #2d3436); color: white; }
+        .status-bar {
+            display: flex; justify-content: center; gap: 20px; margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .status-item {
+            background: rgba(255,255,255,0.1); padding: 10px 20px;
+            border-radius: 25px; backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>AnimFX Final Test</h1>
+        <p>Complete Effects Verification</p>
+        <div class="status-bar">
+            <div class="status-item">Library: <span id="libStatus">Loading...</span></div>
+            <div class="status-item">Tested: <span id="testedCount">0</span>/<span id="totalCount">18</span></div>
+            <div class="status-item">Success: <span id="successRate">0%</span></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="master-controls">
+            <button class="master-btn test-all" onclick="testAllEffects()">🚀 Test All Effects</button>
+            <button class="master-btn reset-all" onclick="resetAll()">🔄 Reset All</button>
+        </div>
+
+        <!-- Image Effects -->
+        <div class="section">
+            <h2>🖼️ Image Effects (5 Effects)</h2>
+            <div class="effects-grid">
+                <div class="effect-card">
+                    <h3>Effect 1: Fade In Scale</h3>
+                    <div class="demo-element" data-image-effect="1">🎨 Fade</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('image', 1)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('image', 1)">Reset</button>
+                    </div>
+                    <div class="result" id="imageEffect1">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 2: Slide Rotate</h3>
+                    <div class="demo-element" data-image-effect="2">🔄 Slide</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('image', 2)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('image', 2)">Reset</button>
+                    </div>
+                    <div class="result" id="imageEffect2">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 3: Zoom Blur</h3>
+                    <div class="demo-element" data-image-effect="3">💫 Zoom</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('image', 3)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('image', 3)">Reset</button>
+                    </div>
+                    <div class="result" id="imageEffect3">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 4: Flip Reveal</h3>
+                    <div class="demo-element" data-image-effect="4">🔀 Flip</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('image', 4)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('image', 4)">Reset</button>
+                    </div>
+                    <div class="result" id="imageEffect4">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 5: Glitch Effect</h3>
+                    <div class="demo-element" data-image-effect="5">⚡ Glitch</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('image', 5)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('image', 5)">Reset</button>
+                    </div>
+                    <div class="result" id="imageEffect5">Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Effects -->
+        <div class="section">
+            <h2>📝 Text Effects (5 Effects)</h2>
+            <div class="effects-grid">
+                <div class="effect-card">
+                    <h3>Effect 1: TypeWriter</h3>
+                    <div class="demo-text text-animate" data-text-effect="1">TypeWriter Effect</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('text', 1)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('text', 1)">Reset</button>
+                    </div>
+                    <div class="result" id="textEffect1">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 2: Fade In Up</h3>
+                    <div class="demo-text text-animate" data-text-effect="2">Fade In Up</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('text', 2)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('text', 2)">Reset</button>
+                    </div>
+                    <div class="result" id="textEffect2">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 3: Letter Spacing</h3>
+                    <div class="demo-text text-animate" data-text-effect="3">Letter Spacing</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('text', 3)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('text', 3)">Reset</button>
+                    </div>
+                    <div class="result" id="textEffect3">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 4: Color Wave</h3>
+                    <div class="demo-text text-animate" data-text-effect="4">Color Wave</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('text', 4)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('text', 4)">Reset</button>
+                    </div>
+                    <div class="result" id="textEffect4">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Effect 5: Split Reveal</h3>
+                    <div class="demo-text text-animate" data-text-effect="5">Split Reveal</div>
+                    <div>
+                        <button class="btn test" onclick="testEffect('text', 5)">Test</button>
+                        <button class="btn reset" onclick="resetEffect('text', 5)">Reset</button>
+                    </div>
+                    <div class="result" id="textEffect5">Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Effects -->
+        <div class="section">
+            <h2>🚀 Advanced Effects (8 Effects)</h2>
+            <div class="effects-grid">
+                <div class="effect-card">
+                    <h3>Mouse Follower</h3>
+                    <div class="demo-element">🖱️ Follow</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('mouseFollower')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('mouseFollower')">Reset</button>
+                    </div>
+                    <div class="result" id="mouseFollower">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Mouse Magnet</h3>
+                    <div class="demo-element">🧲 Magnet</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('mouseMagnet')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('mouseMagnet')">Reset</button>
+                    </div>
+                    <div class="result" id="mouseMagnet">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>3D Tilt</h3>
+                    <div class="demo-element">📐 Tilt</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('tilt3D')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('tilt3D')">Reset</button>
+                    </div>
+                    <div class="result" id="tilt3D">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>3D Parallax</h3>
+                    <div class="demo-element">🌊 Parallax</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('parallax3D')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('parallax3D')">Reset</button>
+                    </div>
+                    <div class="result" id="parallax3D">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Liquid Distortion</h3>
+                    <div class="demo-element">💧 Liquid</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('liquidDistortion')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('liquidDistortion')">Reset</button>
+                    </div>
+                    <div class="result" id="liquidDistortion">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>Floating Animation</h3>
+                    <div class="demo-element">🎈 Float</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('floatingAnimation')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('floatingAnimation')">Reset</button>
+                    </div>
+                    <div class="result" id="floatingAnimation">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>3D Card Flip</h3>
+                    <div class="demo-element">🃏 Card</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('card3DFlip')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('card3DFlip')">Reset</button>
+                    </div>
+                    <div class="result" id="card3DFlip">Ready</div>
+                </div>
+                <div class="effect-card">
+                    <h3>3D Cube Rotation</h3>
+                    <div class="demo-element">🎲 Cube</div>
+                    <div>
+                        <button class="btn test" onclick="testAdvanced('cube3DRotation')">Test</button>
+                        <button class="btn reset" onclick="resetAdvanced('cube3DRotation')">Reset</button>
+                    </div>
+                    <div class="result" id="cube3DRotation">Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Summary -->
+        <div class="section">
+            <h2>📊 Test Results</h2>
+            <div id="summaryResults" style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; font-family: monospace;">
+                <strong>Test Summary:</strong><br>
+                Total Effects: 18<br>
+                Tested: <span id="summaryTested">0</span><br>
+                Passed: <span id="summaryPassed">0</span><br>
+                Failed: <span id="summaryFailed">0</span><br>
+                Success Rate: <span id="summaryRate">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load AnimFX Library -->
+    <script src="dist/animfx.min.js"></script>
+    
+    <script>
+        let animfx = null;
+        let testResults = { total: 18, tested: 0, passed: 0, failed: 0, errors: [] };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeLibrary();
+        });
+
+        function initializeLibrary() {
+            try {
+                if (typeof AnimFX !== 'undefined') {
+                    animfx = new AnimFX();
+                    updateStatus('libStatus', '✅ Ready');
+                    console.log('✅ AnimFX initialized successfully');
+                } else {
+                    throw new Error('AnimFX library not found');
+                }
+            } catch (error) {
+                updateStatus('libStatus', '❌ Error');
+                console.error('❌ AnimFX initialization failed:', error);
+            }
+        }
+
+        function updateStatus(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function updateResult(id, message, type) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = message;
+                el.className = `result ${type}`;
+            }
+        }
+
+        function updateSummary() {
+            updateStatus('testedCount', testResults.tested);
+            updateStatus('summaryTested', testResults.tested);
+            updateStatus('summaryPassed', testResults.passed);
+            updateStatus('summaryFailed', testResults.failed);
+            
+            const rate = testResults.tested > 0 ? Math.round((testResults.passed / testResults.tested) * 100) : 0;
+            updateStatus('successRate', `${rate}%`);
+            updateStatus('summaryRate', `${rate}%`);
+        }
+
+        function testEffect(type, number) {
+            const id = `${type}Effect${number}`;
+            updateResult(id, 'Testing...', 'warning');
+            
+            if (!animfx) {
+                updateResult(id, '❌ Library not loaded', 'error');
+                testResults.tested++; testResults.failed++;
+                updateSummary();
+                return;
+            }
+
+            try {
+                if (type === 'image') {
+                    const target = document.querySelector(`[data-image-effect="${number}"]`);
+                    animfx.imageEffect(number, target);
+                } else if (type === 'text') {
+                    const target = document.querySelector(`[data-text-effect="${number}"]`);
+                    animfx.textEffect(number, target);
+                }
+                
+                updateResult(id, '✅ Success', 'success');
+                testResults.passed++;
+                console.log(`✅ ${type} Effect ${number} passed`);
+            } catch (error) {
+                updateResult(id, `❌ ${error.message}`, 'error');
+                testResults.failed++;
+                testResults.errors.push(`${type} ${number}: ${error.message}`);
+                console.error(`❌ ${type} Effect ${number} failed:`, error);
+            }
+            testResults.tested++;
+            updateSummary();
+        }
+
+        function testAdvanced(effectName) {
+            updateResult(effectName, 'Testing...', 'warning');
+            
+            if (!animfx) {
+                updateResult(effectName, '❌ Library not loaded', 'error');
+                testResults.tested++; testResults.failed++;
+                updateSummary();
+                return;
+            }
+
+            try {
+                if (typeof animfx[effectName] === 'function') {
+                    animfx[effectName]();
+                    updateResult(effectName, '✅ Success', 'success');
+                    testResults.passed++;
+                    console.log(`✅ ${effectName} passed`);
+                } else {
+                    throw new Error(`Method ${effectName} not found`);
+                }
+            } catch (error) {
+                updateResult(effectName, `❌ ${error.message}`, 'error');
+                testResults.failed++;
+                testResults.errors.push(`${effectName}: ${error.message}`);
+                console.error(`❌ ${effectName} failed:`, error);
+            }
+            testResults.tested++;
+            updateSummary();
+        }
+
+        function resetEffect(type, number) {
+            const target = document.querySelector(`[data-${type}-effect="${number}"]`);
+            if (target) {
+                target.style.cssText = '';
+                target.style.transform = '';
+                target.style.transition = 'all 0.3s ease';
+            }
+            updateResult(`${type}Effect${number}`, 'Ready', '');
+        }
+
+        function resetAdvanced(effectName) {
+            if (animfx && typeof animfx.cleanup === 'function') {
+                animfx.cleanup();
+            }
+            document.querySelectorAll('.demo-element').forEach(el => {
+                el.style.cssText = '';
+                el.style.transform = '';
+                el.style.transition = 'all 0.3s ease';
+            });
+            updateResult(effectName, 'Ready', '');
+        }
+
+        function testAllEffects() {
+            console.log('🚀 Starting comprehensive test...');
+            testResults = { total: 18, tested: 0, passed: 0, failed: 0, errors: [] };
+
+            // Test image effects
+            for (let i = 1; i <= 5; i++) {
+                setTimeout(() => testEffect('image', i), i * 300);
+            }
+
+            // Test text effects
+            for (let i = 1; i <= 5; i++) {
+                setTimeout(() => testEffect('text', i), (i + 5) * 300);
+            }
+
+            // Test advanced effects
+            const advanced = ['mouseFollower', 'mouseMagnet', 'tilt3D', 'parallax3D', 'liquidDistortion', 'floatingAnimation', 'card3DFlip', 'cube3DRotation'];
+            advanced.forEach((effect, index) => {
+                setTimeout(() => testAdvanced(effect), (index + 10) * 300);
+            });
+
+            setTimeout(() => {
+                console.log('📊 Final Results:', testResults);
+                alert(`Test Complete!\nPassed: ${testResults.passed}/${testResults.total}\nSuccess Rate: ${Math.round((testResults.passed/testResults.total)*100)}%`);
+            }, 6000);
+        }
+
+        function resetAll() {
+            document.querySelectorAll('.demo-element, .demo-text').forEach(el => {
+                el.style.cssText = '';
+                el.style.transform = '';
+                el.style.transition = 'all 0.3s ease';
+            });
+            
+            document.querySelectorAll('.result').forEach(el => {
+                el.textContent = 'Ready';
+                el.className = 'result';
+            });
+            
+            if (animfx && typeof animfx.cleanup === 'function') {
+                animfx.cleanup();
+            }
+            
+            testResults = { total: 18, tested: 0, passed: 0, failed: 0, errors: [] };
+            updateSummary();
+            console.log('🔄 All effects reset');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuryaJS - Simple Effects Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .demo-image {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-animate {
+            font-size: 1.5rem;
+            color: #333;
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .advanced-card {
+            width: 150px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.testing {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 SuryaJS Simple Effects Test</h1>
+            <p>Quick test to verify effects are working</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="testImageEffect()">Test Image Effect</button>
+            <button class="btn" onclick="testTextEffect()">Test Text Effect</button>
+            <button class="btn" onclick="testAdvancedEffect()">Test Advanced Effect</button>
+            <button class="btn" onclick="resetAll()">Reset All</button>
+        </div>
+
+        <div id="status" class="status">Ready to test effects</div>
+
+        <!-- Image Effect Test -->
+        <div class="test-section">
+            <h3>📸 Image Effect Test</h3>
+            <img id="testImage" class="demo-image" 
+                 src="https://picsum.photos/200/150?random=1" 
+                 alt="Test Image">
+        </div>
+
+        <!-- Text Effect Test -->
+        <div class="test-section">
+            <h3>📝 Text Effect Test</h3>
+            <div id="testText" class="text-animate">
+                Hello SuryaJS Animation Library!
+            </div>
+        </div>
+
+        <!-- Advanced Effect Test -->
+        <div class="test-section">
+            <h3>⚡ Advanced Effect Test</h3>
+            <div id="testAdvanced" class="advanced-card">
+                Hover Me!
+            </div>
+        </div>
+    </div>
+
+    <!-- Load SuryaJS Library -->
+    <script src="dist/animfx.min.js"></script>
+    <script>
+        let suryajs = null;
+
+        // Initialize library when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add a small delay to ensure library is fully loaded
+            setTimeout(() => {
+                try {
+                    console.log('Available globals:', Object.keys(window).filter(k => k.includes('Anim') || k.includes('anim')));
+                    
+                    if (typeof AnimFX !== 'undefined' && AnimFX) {
+                        console.log('AnimFX type:', typeof AnimFX);
+                        console.log('AnimFX:', AnimFX);
+                        
+                        // Try different initialization approaches
+                        if (typeof AnimFX === 'function') {
+                            suryajs = new AnimFX({ debug: true, autoInit: false });
+                        } else if (AnimFX && typeof AnimFX.init === 'function') {
+                            suryajs = AnimFX;
+                            suryajs.init({ debug: true, autoInit: false });
+                        } else if (window.animfx) {
+                            suryajs = window.animfx;
+                        } else {
+                            throw new Error('Unable to initialize - unknown library structure');
+                        }
+                        
+                        updateStatus('✅ SuryaJS library loaded successfully!', 'success');
+                    } else {
+                        throw new Error('SuryaJS library not found - check if dist/animfx.min.js exists');
+                    }
+                } catch (error) {
+                    updateStatus('❌ Failed to load SuryaJS library: ' + error.message, 'error');
+                    console.error('Library loading error:', error);
+                }
+            }, 100);
+        });
+
+        function updateStatus(message, type = '') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = 'status ' + type;
+            console.log('[SuryaJS Test] ' + message);
+        }
+
+        function testImageEffect() {
+            updateStatus('🧪 Testing image effect...', 'testing');
+            
+            try {
+                if (!suryajs) {
+                    throw new Error('SuryaJS library not initialized');
+                }
+
+                const imageEl = document.getElementById('testImage');
+                if (!imageEl) {
+                    throw new Error('Test image element not found');
+                }
+
+                // Reset image styles
+                imageEl.style.cssText = '';
+                imageEl.style.transform = '';
+                imageEl.style.opacity = '';
+                imageEl.style.transition = '';
+
+                // Apply fadeInScale effect (effect 1)
+                suryajs.imageEffect(1, imageEl);
+                
+                setTimeout(() => {
+                    updateStatus('✅ Image effect applied successfully!', 'success');
+                }, 500);
+
+            } catch (error) {
+                updateStatus('❌ Image effect failed: ' + error.message, 'error');
+            }
+        }
+
+        function testTextEffect() {
+            updateStatus('🧪 Testing text effect...', 'testing');
+            
+            try {
+                if (!suryajs) {
+                    throw new Error('SuryaJS library not initialized');
+                }
+
+                const textEl = document.getElementById('testText');
+                if (!textEl) {
+                    throw new Error('Test text element not found');
+                }
+
+                // Reset text styles
+                textEl.style.cssText = '';
+                textEl.style.transform = '';
+                textEl.style.opacity = '';
+                textEl.style.transition = '';
+                textEl.innerHTML = 'Hello SuryaJS Animation Library!';
+
+                // Apply typeWriter effect (effect 1)
+                suryajs.textEffect(1, textEl);
+                
+                setTimeout(() => {
+                    updateStatus('✅ Text effect applied successfully!', 'success');
+                }, 1000);
+
+            } catch (error) {
+                updateStatus('❌ Text effect failed: ' + error.message, 'error');
+            }
+        }
+
+        function testAdvancedEffect() {
+            updateStatus('🧪 Testing advanced effect...', 'testing');
+            
+            try {
+                if (!suryajs) {
+                    throw new Error('SuryaJS library not initialized');
+                }
+
+                const advancedEl = document.getElementById('testAdvanced');
+                if (!advancedEl) {
+                    throw new Error('Test advanced element not found');
+                }
+
+                // Reset advanced element styles
+                advancedEl.style.cssText = '';
+                advancedEl.style.transform = '';
+                advancedEl.style.transition = '';
+
+                // Apply tilt3D effect
+                if (typeof suryajs.tilt3D === 'function') {
+                    suryajs.tilt3D([advancedEl]);
+                    
+                    setTimeout(() => {
+                        updateStatus('✅ Advanced effect applied successfully! Try hovering the card.', 'success');
+                    }, 500);
+                } else {
+                    throw new Error('tilt3D method not found in SuryaJS library');
+                }
+
+            } catch (error) {
+                updateStatus('❌ Advanced effect failed: ' + error.message, 'error');
+            }
+        }
+
+        function resetAll() {
+            updateStatus('🔄 Resetting all effects...', 'testing');
+            
+            // Reset image
+            const imageEl = document.getElementById('testImage');
+            if (imageEl) {
+                imageEl.style.cssText = '';
+                imageEl.style.transform = '';
+                imageEl.style.opacity = '';
+                imageEl.style.transition = '';
+            }
+
+            // Reset text
+            const textEl = document.getElementById('testText');
+            if (textEl) {
+                textEl.style.cssText = '';
+                textEl.style.transform = '';
+                textEl.style.opacity = '';
+                textEl.style.transition = '';
+                textEl.innerHTML = 'Hello SuryaJS Animation Library!';
+            }
+
+            // Reset advanced element
+            const advancedEl = document.getElementById('testAdvanced');
+            if (advancedEl) {
+                advancedEl.style.cssText = '';
+                advancedEl.style.transform = '';
+                advancedEl.style.transition = '';
+            }
+
+            setTimeout(() => {
+                updateStatus('✅ All effects reset successfully!', 'success');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
