@@ -31,12 +31,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/animfx-js.git"
+    "url": "https://github.com/suryatheking/suryajs-animfx.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/animfx-js/issues"
+    "url": "https://github.com/suryatheking/suryajs-animfx/issues"
   },
-  "homepage": "https://github.com/yourusername/animfx-js#readme",
+  "homepage": "https://github.com/suryatheking/suryajs-animfx#readme",
   "devDependencies": {
     "webpack": "^5.88.0",
     "webpack-cli": "^5.1.0",
